@@ -1,0 +1,78 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { getLang, getSite, t as tFor, url } from '../i18n';
+const lang = getLang(Astro.url);
+const site = getSite(lang);
+const t = tFor(lang);
+const c = site.company;
+const year = new Date().getFullYear();
+const social = Object.entries(c.social).filter(([, url]) => url);
+---
+<footer class="footer">
+  <div class="wrap grid">
+    <div class="brand">
+      <Logo inverse />
+      <p>{t.footer.blurb}</p>
+      {social.length > 0 && (
+        <ul class="social">
+          {social.map(([name, url]) => <li><a href={url} rel="noopener" target="_blank">{name}</a></li>)}
+        </ul>
+      )}
+    </div>
+    <div>
+      <h2 class="fh">{t.footer.solarFor}</h2>
+      <ul class="links">
+        {['/solar-for-homes/', '/solar-for-business/', '/solar-for-business/', '/solar-for-homes/#systems'].map((href, i) => (
+          <li><a href={url(href)}>{t.footer.solarLinks[i]}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div>
+      <h2 class="fh">{t.footer.company}</h2>
+      <ul class="links">
+        {['/solar-cost-and-subsidy/', '/solar-calculator/', '/projects/', '/about/', '/faq/'].map((href, i) => (
+          <li><a href={url(href)}>{t.footer.companyLinks[i]}</a></li>
+        ))}
+      </ul>
+    </div>
+    <div class="contact">
+      <h2 class="fh">{t.footer.talk}</h2>
+      <ul class="links">
+        {c.phones.map((p) => (
+          <li><a href={`tel:${p.tel}`}><Icon name="phone" size={18} /><span class="num">{p.display}</span></a></li>
+        ))}
+        <li><a href={`mailto:${c.emails[0]}`}><Icon name="mail" size={18} />{c.emails[0]}</a></li>
+        <li class="addr"><Icon name="map" size={18} /><span>{c.address.street}, {c.address.locality}, {c.address.city} {c.address.postalCode}</span></li>
+        <li class="addr"><Icon name="clock" size={18} /><span>{c.hours.display}</span></li>
+      </ul>
+    </div>
+  </div>
+  <div class="wrap legal">
+    <p>© {year} {c.legalName}. {t.footer.rights}</p>
+    <p><a href={url('/privacy/')}>{t.footer.privacy}</a></p>
+  </div>
+</footer>
+<style>
+  .footer { background: var(--blue-950); color: #b9c8e3; padding-block: clamp(3.5rem, 7vw, 5rem) 2rem; font-size: 1rem; }
+  .grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.4fr; gap: 2.5rem; }
+  .brand p { margin-top: 1.25rem; max-width: 32ch; line-height: 1.6; }
+  .fh { font: 700 0.95rem var(--font-display); color: #fff; letter-spacing: 0.02em; margin-bottom: 1rem; }
+  .links { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.7rem; }
+  .links a, .addr { display: inline-flex; gap: 0.55rem; align-items: flex-start; color: #d5e0f2; text-decoration: none; }
+  .links a:hover { color: #fff; text-decoration: underline; }
+  .links svg { margin-top: 0.2rem; color: var(--green-500); flex: none; }
+  .addr { color: #b9c8e3; line-height: 1.5; }
+  .social { display: flex; gap: 1rem; list-style: none; padding: 0; margin: 1.25rem 0 0; text-transform: capitalize; }
+  .social a { color: #d5e0f2; }
+  .legal {
+    display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgb(255 255 255 / 0.12);
+    font-size: 0.9rem; color: #9fb1d3;
+  }
+  .legal a { color: #d5e0f2; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .brand { grid-column: 1 / -1; } }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  /* Room for the fixed mobile contact bar, painted in the footer's own colour. */
+  @media (max-width: 760px) { .footer { padding-bottom: calc(2rem + 76px + env(safe-area-inset-bottom)); } }
+</style>

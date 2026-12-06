@@ -1,0 +1,277 @@
+---
+import Icon from './Icon.astro';
+import { getLang, getSite, t as tFor } from '../i18n';
+import { subsidyFor, inr } from '../lib/calc';
+import { fmt } from '../lib/fmt';
+const lang = getLang(Astro.url);
+const site = getSite(lang);
+const t = tFor(lang);
+const T = t.subsidyChecker;
+const F = t.form;
+const c = site.company;
+const s = site.calculator.subsidy;
+const sizes = [1, 2, 3];
+const initial = 3;
+const slabs = [s.firstTwoKwPerKw, s.firstTwoKwPerKw, s.thirdKw].map((amount, i) => ({ label: T.slabs[i], amount }));
+const questions = T.questions;
+const amounts = Object.fromEntries(sizes.map((k) => [k, subsidyFor(k)]));
+---
+<!-- Two cards: what you get (always visible), and whether you qualify (the quiz runs inside it). -->
+<div class="sub" data-subsidy data-amounts={JSON.stringify(amounts)} data-reveal="stagger" data-t={JSON.stringify(T.js)}>
+  <div class="sub-amt">
+    <div class="sizes" role="radiogroup" aria-label={T.sizeAria}>
+      {sizes.map((k) => (
+        <label>
+          <input type="radio" name="sub-kw" value={k} checked={k === initial} data-kw />
+          <span>{k === 3 ? T.threePlus : `${k} kW`}</span>
+        </label>
+      ))}
+    </div>
+
+    <p class="amount num" aria-live="polite"><span data-amount>{inr(amounts[initial])}</span></p>
+    <p class="paid">{T.paid}</p>
+
+    <div class="slabs" aria-hidden="true" data-reveal="fill">
+      {slabs.map((sl, i) => (
+        <div class="slab" style={`flex-grow:${sl.amount}`} data-slab={i + 1}>
+          <span class="fill"></span>
+          <span class="slab-label">{sl.label}<strong class="num">{inr(sl.amount)}</strong></span>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="sub-q">
+  <!-- Stage 1: what we'll ask -->
+  <div class="stage" data-stage="hook">
+    <p class="q-title">{T.qTitle}</p>
+    <ol class="q-list">
+      {questions.map((q, i) => <li><span class="q-n num" aria-hidden="true">{i + 1}</span>{q.q}</li>)}
+    </ol>
+    <button type="button" class="btn btn-lg btn-green" data-start>{T.start} <span class="taps">{T.taps}</span> <Icon name="arrow" /></button>
+  </div>
+
+  <!-- Stage 2: three quick questions -->
+  <div class="stage" data-stage="quiz" hidden>
+    <div class="quiz-top">
+      <p class="count" data-count aria-live="polite">{fmt(T.js.count, { n: 1, total: questions.length })}</p>
+      <div class="progress" aria-hidden="true"><span data-bar></span></div>
+    </div>
+    {questions.map((q, i) => (
+      <fieldset class="qstep" data-q={q.id} hidden={i !== 0}>
+        <legend>{q.q}</legend>
+        <div class="opts">
+          {q.options.map(([value, label]) => (
+            <button type="button" class="opt" data-value={value}>{label}</button>
+          ))}
+        </div>
+      </fieldset>
+    ))}
+    <button type="button" class="link" data-back>{T.back}</button>
+  </div>
+
+  <!-- Stage 3: verdict and the lead -->
+  <div class="stage" data-stage="result" hidden>
+    <div class="verdict" data-verdict tabindex="-1"></div>
+    <form class="lead on-dark" novalidate data-lead>
+      <div class="row">
+        <div class="field">
+          <label for="sc-name">{F.name}</label>
+          <input class="input" id="sc-name" name="name" autocomplete="name" />
+        </div>
+        <div class="field">
+          <label for="sc-phone">{F.phone}</label>
+          <input class="input" id="sc-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder={F.phonePh} aria-describedby="sc-phone-err" />
+          <span class="field-error" id="sc-phone-err" data-error="phone" hidden>{F.phoneErr}</span>
+        </div>
+      </div>
+      <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+      <button class="btn btn-lg btn-block" type="submit">{T.submit} <Icon name="arrow" /></button>
+      <p class="field-error" data-error="send" hidden set:html={fmt(F.sendErr, { phone: `<a href="tel:${c.phones[0].tel}">${c.phones[0].display}</a>` })} />
+    </form>
+    <div class="done" data-done hidden tabindex="-1">
+      <Icon name="checkCircle" size={28} />
+      <p set:html={T.doneHtml} />
+    </div>
+    <button type="button" class="link" data-restart>{T.restart}</button>
+  </div>
+  </div>
+</div>
+
+<style>
+  .sub { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 1.25rem; }
+  .sub-amt, .sub-q { border-radius: var(--radius-card); padding: clamp(1.5rem, 3vw, 2.5rem); }
+
+  /* What you get */
+  .sub-amt { display: flex; flex-direction: column; align-items: flex-start; background: var(--surface); }
+  .sizes { display: inline-flex; padding: 4px; border-radius: 999px; background: #fff; }
+  .sizes label { position: relative; cursor: pointer; }
+  .sizes input { position: absolute; inset: 0; opacity: 0; margin: 0; cursor: pointer; }
+  .sizes span {
+    display: flex; align-items: center; min-height: 44px; padding: 0 1.25rem; border-radius: 999px;
+    font: 600 1rem var(--font-body); color: var(--slate-700); white-space: nowrap; transition: background-color 0.2s, color 0.2s;
+  }
+  .sizes input:checked + span { background: var(--blue-800); color: #fff; }
+  .sizes input:focus-visible + span { outline: 2px solid var(--blue-700); outline-offset: 2px; }
+  .amount { margin-top: 2.5rem; font: 700 clamp(3rem, 2rem + 3.4vw, 4.5rem)/1 var(--font-display); color: var(--blue-800); letter-spacing: -0.035em; }
+  .paid { margin-top: 0.5rem; font-size: 1.0625rem; color: var(--slate-600); }
+  .slabs { display: flex; gap: 6px; width: 100%; margin-top: auto; padding-top: 2.5rem; }
+  .slab { display: grid; gap: 0.6rem; flex-basis: 0; }
+  .fill { display: block; height: 12px; border-radius: 6px; background: var(--blue-200); position: relative; overflow: hidden; }
+  .fill::after {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; background: #72c12c;
+    transform: scaleX(0); transform-origin: left; transition: transform 0.45s var(--ease-out);
+  }
+  .slab.on .fill::after { transform: scaleX(1); }
+  .slab:nth-child(2) .fill::after { transition-delay: 0.08s; }
+  .slab:nth-child(3) .fill::after { transition-delay: 0.16s; }
+  .slab-label { display: grid; font-size: 0.875rem; color: var(--slate-600); }
+  .slab-label strong { font-size: 1rem; color: var(--ink); font-weight: 600; }
+  .slab:not(.on) .slab-label { opacity: 0.55; }
+
+  /* Do you qualify: the night-sky card, as the house card at night. */
+  .sub-q { color: #c7d6ee; background: linear-gradient(170deg, #0b1b3a 0%, #13306b 70%, #1d3f80 100%); }
+  .stage { display: flex; flex-direction: column; gap: 1.25rem; min-height: 100%; }
+  .q-title { font: 600 1.375rem/1.3 var(--font-display); color: #fff; }
+  .q-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .q-list li { display: flex; align-items: center; gap: 0.85rem; padding: 0.9rem 0; border-top: 1px solid rgb(255 255 255 / 0.12); font-size: 1rem; color: #dbe6f7; }
+  .q-list li:last-child { border-bottom: 1px solid rgb(255 255 255 / 0.12); }
+  .q-n { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: rgb(255 255 255 / 0.1); font: 600 0.8125rem var(--font-display); color: #fff; }
+  [data-start] { margin-top: auto; align-self: flex-start; white-space: nowrap; }
+  .taps { font-weight: 500; opacity: 0.7; }
+
+  /* Quiz */
+  .quiz-top { display: grid; gap: 0.6rem; }
+  .count { font-size: var(--text-sm); color: #c7d6ee; font-weight: 500; }
+  .progress { height: 6px; border-radius: 6px; background: rgb(255 255 255 / 0.14); overflow: hidden; }
+  .progress span { display: block; height: 100%; width: 33%; background: var(--green-500); border-radius: 6px; transition: width 0.4s var(--ease-out); }
+  fieldset { border: 0; margin: 0.5rem 0 0; padding: 0; min-width: 0; width: 100%; }
+  legend { width: 100%; font: 600 1.375rem/1.3 var(--font-display); color: #fff; padding: 0; margin-bottom: 1.25rem; }
+  .opts { display: grid; gap: 0.6rem; }
+  .opt {
+    min-height: 54px; padding: 0 1.25rem; border-radius: 14px; border: 1px solid rgb(255 255 255 / 0.18); background: rgb(255 255 255 / 0.06);
+    color: #fff; font: 600 1.0625rem var(--font-body); text-align: left; cursor: pointer; transition: background-color 0.15s, border-color 0.15s;
+  }
+  .opt:hover { background: rgb(255 255 255 / 0.12); border-color: rgb(255 255 255 / 0.35); }
+  .link { align-self: flex-start; margin-top: auto; background: none; border: 0; padding: 0.4rem 0; font: 600 var(--text-sm) var(--font-body); color: #c7d6ee; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; }
+
+  /* Result */
+  .verdict { outline: none; display: grid; gap: 0.35rem; }
+  .verdict :global(.v-title) { font: 600 1.25rem/1.3 var(--font-display); color: #fff; }
+  .verdict :global(.v-amount) { font: 700 clamp(2.25rem, 1.8rem + 1.6vw, 2.75rem)/1.1 var(--font-display); color: var(--green-500); letter-spacing: -0.02em; }
+  .verdict :global(p) { color: #c7d6ee; }
+  .lead { display: grid; gap: 0.85rem; }
+  /* The card is narrow, so the two fields stack; the submit button is the light one on navy. */
+  .row { display: grid; grid-template-columns: 1fr; gap: 0.85rem; }
+  .lead .btn { --btn-bg: var(--green-500); --btn-fg: var(--blue-950); }
+  .lead .btn:hover { --btn-bg: #82cf3c; color: var(--blue-950); }
+  .done { display: flex; gap: 0.75rem; align-items: flex-start; color: #fff; outline: none; }
+  .done :global(svg) { color: var(--green-500); flex: none; }
+
+  @media (max-width: 900px) {
+    .sub { grid-template-columns: 1fr; }
+    .sub-q { min-height: 0; }
+  }
+  @media (max-width: 560px) {
+    .sub { gap: 0.75rem; }
+    .sub-amt, .sub-q { border-radius: 22px; padding: 1.5rem 1.25rem; }
+    .sizes span { padding: 0 0.9rem; font-size: 0.9375rem; }
+    .amount { margin-top: 1.75rem; }
+    .slabs { padding-top: 1.75rem; }
+    [data-start] { align-self: stretch; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .fill::after, .progress span { transition: none; }
+  }
+</style>
+
+<script>
+  import { inr } from '../lib/calc';
+  import { wireLeadForm } from '../lib/leads';
+  import { fmt } from '../lib/fmt';
+
+  document.querySelectorAll<HTMLElement>('[data-subsidy]').forEach((root) => {
+    const amounts: Record<string, number> = JSON.parse(root.dataset.amounts!);
+    const T = JSON.parse(root.dataset.t!) as Record<string, string>;
+    const stage = (name: string) =>
+      root.querySelectorAll<HTMLElement>('[data-stage]').forEach((s) => (s.hidden = s.dataset.stage !== name));
+    const amountEl = root.querySelector<HTMLElement>('[data-amount]')!;
+    const slabs = root.querySelectorAll<HTMLElement>('[data-slab]');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let kw = 3;
+    let shown = amounts[kw];
+    let raf = 0;
+
+    // Count the amount up or down to the new figure.
+    const countTo = (target: number) => {
+      cancelAnimationFrame(raf);
+      if (reduce) { shown = target; amountEl.textContent = inr(target); return; }
+      const from = shown, t0 = performance.now(), dur = 550;
+      const step = (t: number) => {
+        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        shown = from + (target - from) * e;
+        amountEl.textContent = inr(Math.round(shown / 100) * 100);
+        if (p < 1) raf = requestAnimationFrame(step);
+      };
+      raf = requestAnimationFrame(step);
+    };
+    const setKw = (k: number) => {
+      kw = k;
+      slabs.forEach((s) => s.classList.toggle('on', Number(s.dataset.slab) <= k));
+      countTo(amounts[k]);
+    };
+    root.querySelectorAll<HTMLInputElement>('[data-kw]').forEach((r) => r.addEventListener('change', () => setKw(Number(r.value))));
+    slabs.forEach((s) => s.classList.toggle('on', Number(s.dataset.slab) <= kw));
+
+    // Quiz
+    const steps = [...root.querySelectorAll<HTMLElement>('[data-q]')];
+    const bar = root.querySelector<HTMLElement>('[data-bar]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const verdict = root.querySelector<HTMLElement>('[data-verdict]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-lead]')!;
+    const done = root.querySelector<HTMLElement>('[data-done]')!;
+    const answers: Record<string, string> = {};
+    let i = 0;
+    const show = (n: number) => {
+      i = n;
+      steps.forEach((s, k) => (s.hidden = k !== n));
+      count.textContent = fmt(T.count, { n: n + 1, total: steps.length });
+      bar.style.width = `${((n + 1) / steps.length) * 100}%`;
+      steps[n].querySelector<HTMLButtonElement>('.opt')?.focus();
+    };
+    const finish = () => {
+      const amt = inr(amounts[kw]);
+      let html: string;
+      if (answers.own === 'no') {
+        html = `<span class="v-title">${T.ownerTitle}</span><p>${T.ownerText}</p>`;
+      } else if (answers.eb === 'no' || answers.roof !== 'concrete') {
+        html = `<span class="v-title">${T.likelyTitle}</span><span class="v-amount num">${amt}</span><p>${T.likelyText}</p>`;
+      } else {
+        html = `<span class="v-title">${T.goodTitle}</span><span class="v-amount num">${amt}</span><p>${T.goodText}</p>`;
+      }
+      verdict.innerHTML = html;
+      form.hidden = answers.own === 'no';
+      done.hidden = true;
+      stage('result');
+      verdict.focus();
+    };
+    root.querySelector('[data-start]')!.addEventListener('click', () => { stage('quiz'); show(0); });
+    steps.forEach((s, k) =>
+      s.querySelectorAll<HTMLButtonElement>('.opt').forEach((b) =>
+        b.addEventListener('click', () => {
+          answers[s.dataset.q!] = b.dataset.value!;
+          if (k < steps.length - 1) show(k + 1);
+          else finish();
+        })
+      )
+    );
+    root.querySelector('[data-back]')!.addEventListener('click', () => (i > 0 ? show(i - 1) : stage('hook')));
+    root.querySelector('[data-restart]')!.addEventListener('click', () => stage('hook'));
+
+    wireLeadForm(form, {
+      source: 'subsidy-checker',
+      extra: () => ({ ...answers, kw }),
+      onSuccess: () => { form.hidden = true; done.hidden = false; done.focus(); },
+    });
+  });
+</script>

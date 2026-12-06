@@ -1,0 +1,103 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import MobileBar from '../components/MobileBar.astro';
+import site from '../data/site.json';
+import { getLang, getSite, t as tFor, langs, htmlLang, ogLocale, pathFor, sitePath, url } from '../i18n';
+
+interface Props { title?: string; description?: string; schema?: object[] }
+const lang = getLang(Astro.url);
+const local = getSite(lang);
+const { title = local.seo.defaultTitle, description = local.seo.defaultDescription, schema = [] } = Astro.props;
+// Structured data stays in English: search engines read the business facts, not the page copy.
+const c = site.company;
+// Canonical and alternates always name the real domain, whatever host serves this build.
+const canonical = new URL(sitePath(Astro.url), site.seo.siteUrl).href;
+const alternates = langs.map((l) => ({ l, href: new URL(pathFor(Astro.url, l, false), site.seo.siteUrl).href }));
+// Review builds (GitHub Pages) must stay out of search results: placeholder figures, not the live site.
+const noindex = import.meta.env.PUBLIC_NOINDEX === 'true';
+
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': ['LocalBusiness', 'HomeAndConstructionBusiness'],
+  name: c.name,
+  url: site.seo.siteUrl,
+  telephone: c.phones[0].tel,
+  email: c.emails[0],
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: c.address.street,
+    addressLocality: `${c.address.locality}, ${c.address.city}`,
+    addressRegion: c.address.state,
+    postalCode: c.address.postalCode,
+    addressCountry: c.address.country,
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: c.address.geo.lat, longitude: c.address.geo.lng },
+  openingHoursSpecification: [{
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+    opens: c.hours.open,
+    closes: c.hours.close,
+  }],
+  areaServed: c.serviceArea.map((name) => ({ '@type': 'City', name })),
+};
+---
+<!doctype html>
+<html lang={htmlLang[lang]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {alternates.map((a) => <link rel="alternate" hreflang={htmlLang[a.l]} href={a.href} />)}
+    <link rel="alternate" hreflang="x-default" href={alternates[0].href} />
+    <meta name="theme-color" content="#0a3d91" />
+    <link rel="icon" type="image/png" href={url('/favicon.png')} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={c.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content={ogLocale[lang]} />
+    <meta property="og:locale:alternate" content={ogLocale[lang === 'en' ? 'ta' : 'en']} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Reveal-on-scroll is opt-in: without motion preference or if the script fails, nothing stays hidden. -->
+    <script is:inline>
+      if (matchMedia('(prefers-reduced-motion: no-preference)').matches && 'IntersectionObserver' in window) {
+        document.documentElement.classList.add('motion');
+        setTimeout(function () { if (!window.__reveal) document.documentElement.classList.remove('motion'); }, 2500);
+      }
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify([localBusiness, ...schema])} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{tFor(lang).skip}</a>
+    <Header />
+    <main id="main">
+      <slot />
+    </main>
+    <Footer />
+    <MobileBar />
+    <script>
+      (window as any).__reveal = true;
+      if (document.documentElement.classList.contains('motion')) {
+        const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('in');
+          // Hand transitions back to the elements' own hover states once the entrance has played.
+          setTimeout(() => e.target.classList.add('settled'), 1600);
+          io.unobserve(e.target);
+        }), { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+        document.querySelectorAll<HTMLElement>('[data-reveal], .section-head').forEach((el) => {
+          if (['stagger', 'climb', 'bars'].includes(el.dataset.reveal || '')) {
+            [...el.children].forEach((c, i) => (c as HTMLElement).style.setProperty('--k', String(Math.min(i, 6))));
+          }
+          io.observe(el);
+        });
+      }
+    </script>
+  </body>
+</html>

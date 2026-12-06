@@ -1,0 +1,626 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Icon from './Icon.astro';
+import Estimator from './Estimator.astro';
+import SubsidyChecker from './SubsidyChecker.astro';
+import CallbackForm from './CallbackForm.astro';
+import { getLang, getSite, t as tFor, home, url } from '../i18n';
+import HeroIllustration from './HeroIllustration.astro';
+import IsoIcon from './IsoIcon.astro';
+import { inr, lakh } from '../lib/calc';
+import { fmt } from '../lib/fmt';
+
+import homeImg from '../assets/stock/home-terrace-aerial.jpg';
+import shopImg from '../assets/stock/commercial-roof.jpg';
+import factoryImg from '../assets/stock/factory-complex.jpg';
+import projTerrace from '../assets/stock/project-terrace.jpg';
+import projDrone from '../assets/stock/project-rooftop-drone.jpg';
+import houseImg from '../assets/stock/home-house-roof.jpg';
+import projMill from '../assets/stock/project-mill-roof.jpg';
+import techImg from '../assets/stock/technician.jpg';
+// Partner logos, as used on the current renomaxenergy.com products page.
+import canadianLogo from '../assets/brands/Canadian-Solar.png';
+import renewsysLogo from '../assets/brands/Renewsys.png';
+import solaredgeLogo from '../assets/brands/SolarEdge.png';
+import froniusLogo from '../assets/brands/Fronius.png';
+import enphaseLogo from '../assets/brands/Enphase.png';
+import statconLogo from '../assets/brands/Statcon-Energia.png';
+const brandLogos: Record<string, ImageMetadata> = {
+  'Canadian Solar': canadianLogo, RenewSys: renewsysLogo, SolarEdge: solaredgeLogo,
+  Fronius: froniusLogo, Enphase: enphaseLogo, 'Statcon Energia': statconLogo,
+};
+
+const lang = getLang(Astro.url);
+const site = getSite(lang);
+const t = tFor(lang);
+const c = site.company;
+const wa = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.wa.estimate)}`;
+const lk = (n: number) => lakh(n, t.lakh);
+// Two homes and two factories, each photo at the scale its caption describes.
+const projects = [
+  { ...site.projects[0], img: homeImg },
+  { ...site.projects[1], img: projTerrace },
+  { ...site.projects[4], img: projDrone },
+  { ...site.projects[3], img: projMill },
+];
+const segments = [
+  { ...site.segments[0], img: houseImg },
+  { ...site.segments[1], img: shopImg },
+  { ...site.segments[2], img: factoryImg },
+].map((s, i) => ({ ...s, alt: t.segments.alts[i] }));
+// Hero proof: a sample 3 kW home from the price table.
+const home3 = site.priceTable.find((r) => r.kw === 3)!;
+const yearly = home3.monthlySaving * 12;
+const savingsYears = [1, 5, 10, 15, 20, 25].map((y) => ({ y, v: yearly * y }));
+const assurances = (['subsidy', 'install', 'panels', 'aftercare'] as const).map((icon, i) => ({ icon, title: t.assure.items[i] }));
+// Questions the page does not already answer (cost, subsidy, install time and power cuts have their own sections).
+// Each answer leads with the one figure or word that settles it, taken from the answer itself.
+// Each step gets its own drawing; the cards rise left to right, ending on the one that keeps going.
+const stepArt = ['survey', 'layout', 'switchon', 'monitor'];
+const faqKeys = t.faq.keys;
+const faqs = [3, 4, 5, 6, 9, 10].map((i) => ({ ...site.faq[i], key: faqKeys[i][0], note: faqKeys[i][1] }));
+const waBill = `https://wa.me/${c.whatsapp}?text=${encodeURIComponent(t.wa.bill)}`;
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+};
+---
+<Base schema={[faqSchema]}>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-top">
+        <h1 set:html={t.hero.h1Html} />
+        <div class="hero-side">
+          <p class="lede">{t.hero.lede}</p>
+          <div class="hero-ctas">
+            <a class="btn btn-lg" href="#estimate" data-hero-cta>{t.hero.cta} <Icon name="arrow" /></a>
+            <a class="btn btn-lg btn-ghost" href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" /> {t.hero.wa}</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento">
+        <article class="card b-house" data-phase-scope data-phase="day" aria-label={t.hero.houseAria}>
+          <div class="b-art"><HeroIllustration /></div>
+        </article>
+
+        <article class="card b-sub">
+          <div class="b-row">
+            <h2 class="b-title">PM Surya Ghar</h2>
+            <a class="b-link" href="#sub-h" aria-label={t.hero.subLinkAria}><Icon name="arrow" size={20} /></a>
+          </div>
+          <p class="b-big num">{inr(site.calculator.subsidy.max)}</p>
+          <p class="b-note">{t.hero.subNote}</p>
+        </article>
+
+        <a class="card b-visit" href={`${home(lang)}#close-h`}>
+          <span class="b-icon"><Icon name="map" size={22} /></span>
+          <p class="b-big">{t.hero.visit}</p>
+          <span class="b-cta">{t.hero.visitCta} <Icon name="arrow" size={18} /></span>
+        </a>
+
+        <article class="card b-save">
+          <div class="b-row">
+            <h2 class="b-title">{fmt(t.hero.saveTitle, { kw: home3.kw })}</h2>
+            <span class="sample-tag">{t.hero.sample}</span>
+          </div>
+          <p class="b-big num">{lk(yearly * 25)}</p>
+          <p class="b-note">{t.hero.saveNote}</p>
+          <div class="chart" data-reveal="bars" role="img" aria-label={fmt(t.hero.chartAria, { first: inr(yearly), total: lk(yearly * 25) })}>
+            {savingsYears.map((b, i) => (
+              <div class="bar">
+                <span class:list={['bar-fill', { last: i === savingsYears.length - 1 }]} style={`--h:${(b.v / (yearly * 25)) * 100}%`}></span>
+                <span class="bar-label">{b.y === 1 ? t.hero.firstYear : b.y}</span>
+              </div>
+            ))}
+          </div>
+          <div class="b-talk">
+            <p class="b-talk-t">{t.hero.talk}</p>
+            <a class="b-call" href={`tel:${c.phones[0].tel}`} aria-label={fmt(t.hero.callAria, { phone: c.phones[0].display })}><Icon name="phone" size={20} /></a>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSURANCES -->
+  <section class="assure" aria-labelledby="assure-h">
+    <h2 id="assure-h" class="visually-hidden">{t.assure.h}</h2>
+    <ul class="wrap assure-grid" data-reveal="stagger">
+      {assurances.map((a) => (
+        <li>
+          <IsoIcon name={a.icon} class="assure-icon" />
+          <h3>{a.title}</h3>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <!-- SEGMENTS -->
+  <section class="section segments" aria-labelledby="seg-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="seg-h">{t.segments.h}</h2>
+        <p>{t.segments.p}</p>
+      </div>
+      <div class="seg-grid" data-reveal="stagger">
+        {segments.map((s) => (
+          <a class="seg" href={url(s.href)}>
+            <Image src={s.img} alt={s.alt} widths={[480, 800]} sizes="(max-width: 800px) 100vw, 33vw" />
+            <div class="seg-body">
+              <h3>{s.title}</h3>
+              <p>{s.benefit}</p>
+              <span class="seg-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CALCULATOR -->
+  <section class="section calc" aria-labelledby="calc-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="calc-h">{t.calc.h}</h2>
+        <p>{t.calc.p}</p>
+      </div>
+      <Estimator />
+    </div>
+  </section>
+
+  <!-- SUBSIDY -->
+  <section class="section subsidy" aria-labelledby="sub-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sub-h">{t.subsidy.h}</h2>
+        <p>{t.subsidy.p}</p>
+      </div>
+      <SubsidyChecker />
+    </div>
+  </section>
+
+  <!-- PROCESS -->
+  <section class="section process" aria-labelledby="proc-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="proc-h">{t.process.h}</h2>
+        <p>{t.process.p}</p>
+      </div>
+      <ol class="steps" data-reveal="climb">
+        {site.process.map((s, i) => (
+          <li class:list={['step', { last: i === site.process.length - 1 }]} style={`--i:${i}`}>
+            <span class="step-n num" aria-hidden="true">{s.step}</span>
+            <IsoIcon name={stepArt[i]} class="step-art" />
+            <div class="step-copy">
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section why" aria-labelledby="why-h">
+    <div class="wrap why-grid">
+      <div class="why-photo" data-reveal="clip">
+        <Image src={techImg} alt={t.why.alt} widths={[600, 1000]} sizes="(max-width: 900px) 100vw, 45vw" />
+      </div>
+      <div class="why-copy">
+        <h2 id="why-h">{t.why.h}</h2>
+        <p class="big">{t.why.p}</p>
+        <dl class="facts" data-reveal="stagger">
+          {site.stats.slice(0, 4).map((s) => (
+            <div><dt>{s.label}</dt><dd class="num">{s.value}</dd></div>
+          ))}
+        </dl>
+        <p class="facts-note">{t.why.note}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS -->
+  <section class="section projects" aria-labelledby="proj-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="proj-h">{t.projects.h}</h2>
+        <a class="btn btn-ghost" href={url('/projects/')}>{t.projects.all} <Icon name="arrow" /></a>
+      </div>
+      <div class="proj-grid" data-reveal="stagger">
+        {projects.map((p) => (
+          <article class="proj">
+            <div class="proj-img">
+              <Image src={p.img} alt="" widths={[400, 700]} sizes="(max-width: 700px) 100vw, (max-width: 1100px) 50vw, 25vw" />
+              <span class="sample-tag">{t.projects.sample}</span>
+            </div>
+            <div class="proj-body">
+              <p class="proj-meta">{p.area} · <span class="num">{p.kw} kW</span> {p.system}</p>
+              <h3>{p.title}</h3>
+              <p class="proj-result">{p.result}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- SYSTEMS -->
+  <section class="section systems" aria-labelledby="sys-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="sys-h">{t.systems.h}</h2>
+        <p>{t.systems.p}</p>
+      </div>
+      <div class="sys-grid" data-reveal="stagger">
+        {site.systems.map((s) => (
+          <div class:list={['sys', { featured: s.id === 'hybrid' }]}>
+            <h3>{s.title}</h3>
+            <p class="sys-for">{s.for}</p>
+            <ul>
+              <li><Icon name={s.battery ? 'check' : 'close'} size={20} class={s.battery ? 'yes' : 'no'} /> {s.battery ? t.systems.battYes : t.systems.battNo}</li>
+              <li><Icon name="bolt" size={20} class="neutral" /> {s.powerCuts}</li>
+              <li><Icon name={s.subsidy ? 'check' : 'close'} size={20} class={s.subsidy ? 'yes' : 'no'} /> {s.subsidy ? t.systems.subYes : t.systems.subNo}</li>
+            </ul>
+          </div>
+        ))}
+      </div>
+      <div class="brands">
+        <p class="brands-t">{t.systems.brands}</p>
+        <ul class="brand-grid" data-reveal="stagger">
+          {site.partners.map((p) => (
+            <li><Image src={brandLogos[p]} alt={p} width={250} height={150} widths={[250]} /></li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ: questions on the left, the open answer as one card on the right. -->
+  <section class="section faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">{t.faq.h}</h2>
+        <a class="link-arrow" href={url('/faq/')}>{t.faq.all} <Icon name="arrow" /></a>
+      </div>
+      <div class="qa" data-qa data-reveal="rise">
+        {faqs.map((f, i) => (
+          <Fragment>
+            <h3 class="qa-q" style={`--r:${i + 1}`}>
+              <button type="button" id={`qa-b-${i}`} aria-expanded={i === 0 ? 'true' : 'false'} aria-controls={`qa-${i}`} data-qa-btn>
+                <span>{f.q}</span><Icon name="arrow" size={20} />
+              </button>
+            </h3>
+            <div class="qa-a" id={`qa-${i}`} role="region" aria-labelledby={`qa-b-${i}`} hidden={i !== 0}>
+              <p class="qa-key num">{f.key}</p>
+              <p class="qa-note">{f.note}</p>
+              <p class="qa-text">{f.a}</p>
+            </div>
+          </Fragment>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE: a contact bento, same grammar as the hero. -->
+  <section class="section close-sec" aria-labelledby="close-h">
+    <div class="wrap contact" data-reveal="stagger">
+      <div class="card c-main">
+        <h2 id="close-h">{t.close.h}</h2>
+        <p>{t.close.p}</p>
+        <div class="c-form"><CallbackForm /></div>
+      </div>
+      <a class="card c-call" href={`tel:${c.phones[0].tel}`}>
+        <span class="c-label">{t.close.callUs}</span>
+        <span class="c-num num"><small>+91</small> {c.phones[0].display.replace('+91 ', '')}</span>
+        <span class="c-meta">{c.hours.display}</span>
+        <span class="c-btn" aria-hidden="true"><Icon name="phone" size={22} /></span>
+      </a>
+      <a class="card c-wa" href={waBill} target="_blank" rel="noopener">
+        <span class="c-wa-icon" aria-hidden="true"><Icon name="whatsapp" size={24} /></span>
+        <span class="c-wa-t">{t.close.waTitle}</span>
+        <span class="c-meta">{t.close.waMeta}</span>
+        <span class="c-go" aria-hidden="true"><Icon name="arrow" size={20} /></span>
+      </a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // One answer open at a time. On wide screens the open answer is the card beside the list; on phones it opens in place and can be closed.
+  document.querySelectorAll<HTMLElement>('[data-qa]').forEach((root) => {
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('[data-qa-btn]')];
+    const narrow = window.matchMedia('(max-width: 900px)');
+    const open = (b: HTMLButtonElement | null) => btns.forEach((x) => {
+      const on = x === b;
+      x.setAttribute('aria-expanded', String(on));
+      document.getElementById(x.getAttribute('aria-controls')!)!.hidden = !on;
+    });
+    btns.forEach((b) => b.addEventListener('click', () => {
+      const isOpen = b.getAttribute('aria-expanded') === 'true';
+      if (isOpen && narrow.matches) open(null);
+      else if (!isOpen) open(b);
+    }));
+    // Coming back to a wide screen with everything closed: show the first answer again.
+    narrow.addEventListener('change', () => { if (!narrow.matches && !btns.some((b) => b.getAttribute('aria-expanded') === 'true')) open(btns[0]); });
+  });
+</script>
+
+<style>
+  /* HERO */
+  .hero { padding-block: clamp(2rem, 4.5vw, 3.75rem) 0; }
+  .hero-top { display: grid; grid-template-columns: 1fr minmax(0, 31rem); gap: clamp(1.5rem, 5vw, 5rem); align-items: end; }
+  .hero h1 { max-width: 13ch; }
+  :global(:root:lang(ta)) .hero h1 { max-width: 15ch; }
+  .hero h1 span { color: var(--blue-800); }
+  .lede { max-width: 30rem; font-size: var(--lead); color: var(--slate-700); }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .hero-ctas .btn { white-space: nowrap; }
+  .hero-ctas .btn-ghost :global(svg) { color: #15803d; }
+
+  /* Bento: the house leads; subsidy and site visit support; savings closes with a number to call. */
+  .bento {
+    display: grid; gap: 1.25rem; margin-top: clamp(2rem, 4vw, 3.25rem);
+    grid-template-columns: 1.5fr 1fr 1fr;
+    grid-template-areas: 'house sub save' 'house visit save';
+  }
+  .card { position: relative; border-radius: var(--radius-card); padding: clamp(1.4rem, 2.2vw, 2rem); background: var(--surface); overflow: hidden; }
+  .b-title { font-size: var(--h3); }
+  .b-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .b-big { margin-top: 1.25rem; font: 700 var(--figure)/1.05 var(--font-display); color: var(--ink); letter-spacing: -0.03em; }
+  .b-note { margin-top: 0.6rem; font-size: var(--text-sm); color: var(--slate-600); }
+  .b-link, .b-call {
+    display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%;
+    color: var(--blue-800); transition: background-color 0.2s, transform 0.2s var(--ease-out);
+  }
+  .b-link :global(svg) { transform: rotate(-45deg); }
+  .b-link:hover { background: #fff; }
+
+  /* House card: the card is the sky and follows the illustration's day/night phase. Nothing else in it. */
+  .b-house { grid-area: house; display: grid; align-items: center; padding: clamp(3.5rem, 5vw, 4.5rem) 1rem 1.5rem; background: linear-gradient(180deg, #d4e6fb 0%, #ebf3fd 50%, #fdf4e6 100%); }
+  .b-house::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, #0b1b3a 0%, #13306b 60%, #1d3f80 100%); opacity: 0; transition: opacity 1.2s ease; }
+  .b-house[data-phase='night']::before { opacity: 1; }
+  /* The toggle anchors to the card corner; the drawing still paints above the night layer. */
+  .b-house > .b-art, .b-house :global(.iso-wrap) { position: static; }
+  .b-house :global(.iso) { position: relative; }
+  .b-house :global(.iso-controls) { position: absolute; z-index: 1; top: clamp(1rem, 1.6vw, 1.5rem); right: clamp(1rem, 1.6vw, 1.5rem); margin: 0; }
+
+  /* Subsidy card */
+  .b-sub { grid-area: sub; }
+
+  /* Site visit: the one solid brand card, and a link to the callback form. */
+  .b-visit { grid-area: visit; display: flex; flex-direction: column; color: #fff; text-decoration: none; background: linear-gradient(160deg, #1550b8 0%, #0a3d91 70%); transition: transform 0.3s var(--ease-out); }
+  .b-visit:hover { color: #fff; }
+  .b-icon { transition: transform 0.35s var(--ease-out), background-color 0.2s; }
+  .b-visit:hover .b-icon { transform: translateY(-3px); background: rgb(255 255 255 / 0.22); }
+  .b-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: rgb(255 255 255 / 0.14); color: #fff; }
+  .b-visit .b-big { margin-top: auto; padding-top: 1.5rem; color: #fff; }
+  :global(:root:lang(ta)) .b-visit .b-big { font-size: clamp(1.375rem, 1rem + 0.8vw, 1.75rem); line-height: 1.3; letter-spacing: 0; }
+  .b-cta { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 0.75rem; font-weight: 600; color: #dbe7fb; }
+  .b-cta :global(svg) { transition: transform 0.2s var(--ease-out); }
+  .b-visit:hover .b-cta :global(svg) { transform: translateX(3px); }
+
+  /* Savings card */
+  .b-save { grid-area: save; display: flex; flex-direction: column; }
+  .chart {
+    flex: 1; min-height: 170px; display: grid; grid-template-columns: repeat(6, 1fr); align-items: end; gap: 0.6rem;
+    margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--line);
+    background: linear-gradient(var(--line-soft), var(--line-soft)) 0 33% / 100% 1px no-repeat, linear-gradient(var(--line-soft), var(--line-soft)) 0 66% / 100% 1px no-repeat;
+  }
+  .bar { display: grid; grid-template-rows: 1fr auto; height: 100%; gap: 0.5rem; justify-items: center; }
+  .bar-fill { align-self: end; width: 100%; max-width: 30px; height: var(--h); min-height: 6px; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #3d5f9e, #c9d7ec); }
+  .bar-fill.last { background: linear-gradient(180deg, #72c12c, #a9dc78); }
+  .bar-label { font-size: 0.75rem; color: var(--slate-600); }
+  .b-talk { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+  .b-talk-t { font: 600 1rem/1.4 var(--font-display); color: var(--ink); letter-spacing: -0.01em; }
+  .b-call { width: 52px; height: 52px; background: var(--blue-950); color: #fff; }
+  .b-call:hover { transform: scale(1.06); background: var(--blue-800); color: #fff; }
+
+  /* ASSURANCES: icon and a title each, nothing more. */
+  .assure { padding-block: clamp(2.5rem, 5vw, 4rem) 0; }
+  .assure-grid { list-style: none; padding: 0; margin-block: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .assure-grid li { display: grid; justify-items: center; gap: 1rem; text-align: center; }
+  /* Icons sit on a shared baseline so the titles line up. */
+  .assure :global(.assure-icon) { width: 112px; height: 104px; display: flex; align-items: flex-end; justify-content: center; }
+  .assure :global(.assure-icon svg) { max-height: 100%; transition: transform 0.45s var(--ease-out); }
+  .assure-grid li:hover :global(.assure-icon svg) { transform: translateY(-5px); }
+  .assure h3 { max-width: 16rem; }
+
+  /* SEGMENTS */
+  .seg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+  .seg {
+    display: flex; flex-direction: column; border-radius: var(--radius-card); overflow: hidden;
+    background: var(--surface); text-decoration: none; color: inherit; transition: background-color 0.3s var(--ease-out);
+  }
+  .seg:hover { background: var(--surface-hover); color: inherit; }
+  .seg img { aspect-ratio: 16 / 10; object-fit: cover; width: 100%; transition: transform 0.6s var(--ease-out); }
+  .seg:hover img { transform: scale(1.03); }
+  .seg-body { position: relative; flex: 1; padding: 1.5rem 4.5rem 1.6rem 1.6rem; display: grid; align-content: start; gap: 0.4rem; }
+  .seg-body p { font-size: var(--text-sm); color: var(--slate-600); }
+  .seg-go {
+    position: absolute; right: 1.25rem; top: 1.25rem; display: grid; place-items: center; width: 44px; height: 44px;
+    border-radius: 50%; background: #fff; color: var(--blue-800); transition: transform 0.3s var(--ease-out);
+  }
+  .seg-go :global(svg) { transform: rotate(-45deg); }
+  .seg:hover .seg-go { transform: translate(2px, -2px); }
+
+  /* WHY */
+  .big { margin-top: 1.25rem; font-size: var(--lead); color: var(--slate-700); max-width: 34rem; }
+
+  /* PROCESS: four cards that rise like the savings chart, each a little taller than the last. */
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; align-items: end; }
+  .step {
+    position: relative; display: flex; flex-direction: column; min-height: calc(19rem + var(--i) * 2.5rem);
+    padding: clamp(1.25rem, 2vw, 1.6rem); border-radius: var(--radius-card); background: var(--surface);
+  }
+  .step-n {
+    display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%;
+    font: 700 0.9375rem var(--font-display); color: var(--blue-800); background: #fff;
+  }
+  .step { transition: background-color 0.3s var(--ease-out); }
+  .step:not(.last):hover { background: var(--surface-hover); }
+  .step :global(.step-art svg) { transition: transform 0.45s var(--ease-out); }
+  .step:hover :global(.step-art svg) { transform: translateY(-5px); }
+  .step :global(.step-art) { width: min(176px, 78%); margin: auto auto 0; padding: 1rem 0 1.25rem; }
+  .step-copy p { margin-top: 0.35rem; font-size: var(--text-sm); color: var(--slate-600); }
+  .step.last { color: #dbe7fb; background: linear-gradient(160deg, #1550b8 0%, #0a3d91 70%); }
+  .step.last h3 { color: #fff; }
+  .step.last .step-copy p { color: #dbe7fb; }
+  .step.last .step-n { color: var(--blue-950); background: var(--green-500); }
+
+  .why-grid { display: grid; grid-template-columns: 0.9fr 1.1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; }
+  .why-photo { border-radius: var(--radius-card); overflow: hidden; }
+  .why-photo img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 0.8s var(--ease-out), clip-path 1s var(--ease-out); }
+  .why-photo:hover img { transform: scale(1.03); }
+  .facts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin: 2.5rem 0 0; }
+  .facts div { display: flex; flex-direction: column-reverse; gap: 0.25rem; padding: 1.4rem 1.5rem; border-radius: 20px; background: var(--surface); }
+  .facts dt { font-size: var(--text-sm); color: var(--slate-600); }
+  .facts dd { margin: 0; font: 700 1.875rem/1.05 var(--font-display); color: var(--ink); letter-spacing: -0.025em; }
+  .facts-note { margin-top: 0.75rem; font-size: 0.8125rem; color: var(--slate-500); }
+
+  /* PROJECTS */
+  .proj-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.25rem; }
+  .proj { border-radius: var(--radius-card); overflow: hidden; background: var(--surface); transition: background-color 0.3s var(--ease-out); }
+  .proj:hover { background: var(--surface-hover); }
+  .proj-img { overflow: hidden; }
+  .proj-img img { transition: transform 0.6s var(--ease-out); }
+  .proj:hover .proj-img img { transform: scale(1.04); }
+  .proj-img { position: relative; }
+  .proj-img img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+  .proj-img .sample-tag { position: absolute; left: 0.75rem; top: 0.75rem; }
+  .proj-body { padding: 1.25rem 1.4rem 1.5rem; }
+  .proj-meta { font-size: 0.875rem; color: var(--slate-600); }
+  .proj h3 { margin-top: 0.25rem; }
+  .proj-result { margin-top: 0.5rem; font-size: var(--text-sm); font-weight: 600; color: var(--blue-800); }
+
+  /* SYSTEMS: the recommended one is the solid brand card, as in the hero. */
+  .sys-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; align-items: stretch; }
+  .sys { padding: clamp(1.5rem, 2.5vw, 2rem); border-radius: var(--radius-card); background: var(--surface); transition: background-color 0.3s var(--ease-out); }
+  .sys:not(.featured):hover { background: var(--surface-hover); }
+  .sys-for { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--slate-600); }
+  .sys ul { list-style: none; padding: 0; margin: 1.5rem 0 0; display: grid; gap: 0.85rem; font-size: 1rem; color: var(--ink); }
+  .sys li { display: flex; gap: 0.6rem; align-items: flex-start; }
+  .sys li :global(svg) { flex: none; margin-top: 2px; }
+  .sys :global(.yes) { color: var(--green-700); }
+  .sys :global(.no) { color: #94a3b8; }
+  .sys :global(.neutral) { color: var(--blue-800); }
+  .sys.featured { color: #fff; background: linear-gradient(160deg, #1550b8 0%, #0a3d91 70%); }
+  .sys.featured h3, .sys.featured ul { color: #fff; }
+  .sys.featured .sys-for { color: #dbe7fb; }
+  .sys.featured :global(.yes) { color: var(--green-500); }
+  .sys.featured :global(.neutral) { color: #dbe7fb; }
+  /* Partner logos in their own colours, each on a white tile; hover lifts the logo, not the tile. */
+  .brands {
+    display: grid; grid-template-columns: 9rem minmax(0, 1fr); align-items: center; gap: 1.25rem 2rem;
+    margin-top: 1.25rem; padding: clamp(1.25rem, 2.2vw, 1.75rem); border-radius: var(--radius-card); background: var(--surface);
+  }
+  .brands-t { font: 600 var(--h3)/1.3 var(--font-display); color: var(--ink); }
+  .brand-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0.75rem; }
+  .brand-grid li { display: grid; place-items: center; height: 84px; padding: 0.5rem 0.75rem; border-radius: 16px; background: #fff; }
+  .brand-grid img { width: 100%; height: 100%; object-fit: contain; transition: transform 0.4s var(--ease-out); }
+  @media (hover: hover) { .brand-grid li:hover img { transform: scale(1.08); } }
+
+  /* FAQ */
+  .qa { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); grid-template-rows: repeat(6, auto); column-gap: clamp(2rem, 5vw, 4.5rem); }
+  .qa-q { grid-column: 1; grid-row: var(--r); font-size: inherit; }
+  .qa-q button {
+    display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; min-height: 64px;
+    padding: 1.1rem 0; border: 0; border-bottom: 1px solid var(--line); background: none; cursor: pointer; text-align: left;
+    font: 600 var(--h3)/1.35 var(--font-display); letter-spacing: -0.005em; color: var(--slate-500); transition: color 0.2s;
+  }
+  .qa-q:first-child button { border-top: 1px solid var(--line); }
+  .qa-q button:hover, .qa-q button[aria-expanded='true'] { color: var(--ink); }
+  .qa-q :global(svg) { flex: none; color: var(--blue-800); opacity: 0; transform: translateX(-8px); transition: opacity 0.25s, transform 0.3s var(--ease-out); }
+  .qa-q button[aria-expanded='true'] :global(svg) { opacity: 1; transform: none; }
+  .qa-a {
+    grid-column: 2; grid-row: 1 / span 6; align-self: stretch; display: flex; flex-direction: column;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem); border-radius: var(--radius-card); background: var(--surface);
+    animation: qa-in 0.45s var(--ease-out);
+  }
+  .qa-key { font: 700 clamp(2.5rem, 1.8rem + 2vw, 3.25rem)/1.05 var(--font-display); letter-spacing: -0.03em; color: var(--blue-800); }
+  .qa-note { margin-top: 0.6rem; font-size: var(--lead); color: var(--ink); }
+  .qa-text { margin-top: auto; padding-top: 2rem; color: var(--slate-600); max-width: 46ch; }
+  @keyframes qa-in { from { opacity: 0; transform: translateY(8px); } }
+
+  /* CLOSE: contact bento. */
+  .contact { display: grid; gap: 1.25rem; grid-template-columns: 2fr 1fr; grid-template-areas: 'main call' 'main wa'; }
+  .c-main {
+    grid-area: main; display: flex; flex-direction: column; padding: clamp(1.75rem, 4vw, 3rem); color: #dbe6f7;
+    background: radial-gradient(120% 140% at 0% 0%, var(--blue-700) 0%, var(--blue-800) 45%, var(--blue-900) 100%);
+  }
+  .c-main h2 { color: #fff; max-width: 14ch; }
+  :global(:root:lang(ta)) .c-main h2 { max-width: 20ch; }
+  .c-main > p { margin-top: 1rem; font-size: var(--lead); max-width: 30rem; }
+  .c-form { container-type: inline-size; margin-top: auto; padding-top: 2.25rem; }
+  .c-call, .c-wa { display: flex; flex-direction: column; min-height: 15rem; text-decoration: none; color: var(--slate-600); transition: background-color 0.25s var(--ease-out); }
+  .c-call:hover { background: var(--surface-hover); color: var(--slate-600); }
+  .c-call { grid-area: call; }
+  .c-label { font: 600 var(--h3)/1.35 var(--font-display); color: var(--ink); }
+  .c-num { margin-top: 0.5rem; font: 700 clamp(1.5rem, 1.1rem + 1vw, 2rem)/1.1 var(--font-display); letter-spacing: -0.03em; color: var(--blue-800); white-space: nowrap; }
+  .c-num small { font-size: 0.55em; font-weight: 600; color: var(--slate-500); letter-spacing: 0; vertical-align: 0.35em; }
+  .c-meta { margin-top: 0.4rem; font-size: var(--text-sm); color: var(--slate-600); }
+  .c-btn, .c-go { margin-top: auto; align-self: flex-end; display: grid; place-items: center; border-radius: 50%; transition: transform 0.3s var(--ease-out); }
+  .c-btn { width: 56px; height: 56px; background: var(--blue-950); color: #fff; }
+  .c-call:hover .c-btn { transform: scale(1.06); }
+  .c-wa { grid-area: wa; background: #e8f5ec; }
+  .c-wa:hover { background: #ddf0e3; color: var(--slate-600); }
+  .c-wa-icon { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 14px; background: #15803d; color: #fff; }
+  .c-wa-t { margin-top: 1.25rem; font: 600 var(--h3)/1.35 var(--font-display); color: var(--ink); }
+  .c-go { width: 44px; height: 44px; background: #fff; color: #15803d; }
+  .c-go :global(svg) { transform: rotate(-45deg); }
+  .c-wa:hover .c-go { transform: translate(2px, -2px); }
+
+  /* RESPONSIVE */
+  @media (max-width: 1100px) {
+    .bento { grid-template-columns: 1fr 1fr; grid-template-areas: 'house house' 'sub visit' 'save save'; }
+    .b-house .b-art { max-width: 620px; width: 100%; margin-inline: auto; }
+    .proj-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 900px) {
+    .hero-top { grid-template-columns: 1fr; align-items: start; }
+    .assure-grid { grid-template-columns: 1fr 1fr; }
+    .seg-grid, .sys-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .brands { grid-template-columns: 1fr; }
+    .brand-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .qa { display: block; }
+    .qa-q :global(svg) { opacity: 1; transform: rotate(90deg); }
+    .qa-q button[aria-expanded='true'] :global(svg) { transform: rotate(-90deg); }
+    .qa-q button { color: var(--ink); }
+    .qa-a { margin: 0.25rem 0 1rem; }
+    .qa-key { font-size: 2.25rem; }
+    .contact { grid-template-columns: 1fr 1fr; grid-template-areas: 'main main' 'call wa'; }
+    .steps { grid-template-columns: 1fr 1fr; }
+    .step { min-height: 0; }
+    .why-photo img { aspect-ratio: 16 / 10; }
+  }
+  @media (max-width: 560px) {
+    .hero { padding-top: 1.75rem; }
+    .hero h1 { font-size: 2.25rem; }
+    .lede { font-size: 1.0625rem; }
+    .hero-ctas { margin-top: 1.25rem; }
+    .hero-ctas .btn { flex: 1 1 100%; }
+    .bento { grid-template-columns: 1fr; grid-template-areas: 'house' 'sub' 'visit' 'save'; gap: 1rem; }
+    .card, .seg, .proj, .sys, .why-photo, .qa-a { border-radius: 22px; }
+    .b-house { padding: 4rem 0.25rem 1rem; }
+    .assure-grid { gap: 1.5rem 1rem; }
+    .assure :global(.assure-icon) { width: 84px; height: 78px; }
+    .assure h3 { font-size: 1rem; }
+    .steps { grid-template-columns: 1fr; gap: 0.75rem; }
+    .step { display: grid; grid-template-columns: 88px 1fr; grid-template-rows: auto 1fr; column-gap: 1rem; align-items: center; }
+    .step-n { grid-row: 1; grid-column: 2; width: 30px; height: 30px; font-size: 0.8125rem; }
+    .step :global(.step-art) { grid-row: 1 / 3; grid-column: 1; width: 88px; margin: 0; padding: 0; }
+    .step-copy { grid-column: 2; margin-top: 0.5rem; }
+    .facts { gap: 0.75rem; }
+    .facts div { padding: 1.1rem 1.15rem; }
+    .facts dd { font-size: 1.5rem; }
+    .proj-grid { grid-template-columns: 1fr; }
+    .contact { grid-template-columns: 1fr; grid-template-areas: 'main' 'call' 'wa'; gap: 1rem; }
+    .c-call, .c-wa { min-height: 0; }
+    .c-btn, .c-go { margin-top: 1.25rem; }
+  }
+</style>

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.astro/
+.env
+.impeccable/config.local.json
+# Local tooling and captures
+.claude/settings.local.json
+.claude/skills/
+.impeccable/review/
+.impeccable/hook.cache.json
+# Client source material (brand book, old-site screenshots): kept out of the repo
+References/

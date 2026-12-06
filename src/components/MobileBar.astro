@@ -1,0 +1,52 @@
+---
+import Icon from './Icon.astro';
+import { getLang, getSite, t as tFor } from '../i18n';
+const lang = getLang(Astro.url);
+const site = getSite(lang);
+const t = tFor(lang);
+import { home } from '../i18n';
+const phone = site.company.phones[0];
+const wa = `https://wa.me/${site.company.whatsapp}?text=${encodeURIComponent(t.wa.estimate)}`;
+---
+<nav class="mobile-bar" aria-label={t.mobileBar.aria}>
+  <a href={`tel:${phone.tel}`}><Icon name="phone" /><span>{t.mobileBar.call}</span></a>
+  <a href={wa} target="_blank" rel="noopener"><Icon name="whatsapp" /><span>{t.mobileBar.wa}</span></a>
+  <a href={`${home(lang)}#estimate`} class="primary"><Icon name="sun" /><span>{t.mobileBar.estimate}</span></a>
+</nav>
+<script>
+  // Stay out of the way while the hero or the estimator (both have their own buttons) are on screen.
+  const bar = document.querySelector<HTMLElement>('.mobile-bar');
+  const zones = ['.hero', '#estimate'].map((s) => document.querySelector(s)).filter(Boolean) as Element[];
+  if (bar && zones.length && 'IntersectionObserver' in window) {
+    const seen = new Set<Element>();
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)));
+      bar.classList.toggle('away', seen.size > 0);
+    }, { threshold: 0.25 });
+    zones.forEach((z) => io.observe(z));
+  }
+</script>
+<style>
+  .mobile-bar { display: none; }
+  @media (max-width: 760px) {
+    .mobile-bar {
+      position: fixed; inset: auto 0 0 0; z-index: 60;
+      display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 0.5rem;
+      padding: 0.6rem 0.75rem calc(0.6rem + env(safe-area-inset-bottom));
+      background: rgb(255 255 255 / 0.96);
+      backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      box-shadow: 0 -8px 24px -12px rgb(10 61 145 / 0.2);
+      transition: transform 0.35s var(--ease-out);
+    }
+    .mobile-bar.away { transform: translateY(110%); }
+    .mobile-bar a {
+      display: flex; align-items: center; justify-content: center; gap: 0.45rem;
+      min-height: 52px; border-radius: 12px;
+      font-weight: 600; font-size: 1rem; text-decoration: none;
+      color: var(--blue-800); background: var(--blue-50);
+    }
+    .mobile-bar a.primary { background: var(--blue-800); color: #fff; }
+    .mobile-bar svg { width: 20px; height: 20px; }
+  }
+</style>

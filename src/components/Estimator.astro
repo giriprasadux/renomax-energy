@@ -1,0 +1,272 @@
+---
+import Icon from './Icon.astro';
+import { getLang, getSite, t as tFor } from '../i18n';
+import { homeEstimate, inr, inrRound } from '../lib/calc';
+import { fmt } from '../lib/fmt';
+const lang = getLang(Astro.url);
+const site = getSite(lang);
+const t = tFor(lang);
+const T = t.estimator;
+const F = t.form;
+
+const [min, max, initial] = site.calculator.billSlider.home;
+const e = homeEstimate(initial);
+const c = site.company;
+---
+<!-- A bento, like the hero: the bill you set on the left, what it means on the right. -->
+<div class="estimator" id="estimate" data-estimator data-wa={c.whatsapp} data-reveal="stagger" data-t={JSON.stringify({ ...T.js, q: T.q, q2: T.q2 })}>
+  <div class="e-card e-bill">
+    <label for="bill" class="q" data-q>{T.q}</label>
+    <output class="bill num" for="bill" data-out="bill">{inr(initial)}</output>
+    <input
+      id="bill" name="bill" type="range" min={min} max={max} step="100" value={initial}
+      aria-valuetext={fmt(T.js.valuetext, { bill: inr(initial), per: T.js.a_month })}
+      data-bill
+    />
+    <div class="scale" aria-hidden="true"><span data-scale>{inr(min)}</span><span data-scale>{inr(max)}+</span></div>
+    <div class="period" role="radiogroup" aria-label={T.periodAria}>
+      <label><input type="radio" name="period" value="1" checked data-period /> <span>{T.monthly}</span></label>
+      <label><input type="radio" name="period" value="2" data-period /> <span>{T.twoMonths}</span></label>
+    </div>
+    <!-- The bill before and after, so the saving is something you can see. -->
+    <div class="compare" aria-hidden="true" data-reveal="fill">
+      <div class="cmp"><span class="cmp-l">{T.billNow}</span><span class="cmp-bar"><span style="width:100%"></span></span><span class="cmp-v num" data-out="now">{inrRound(e.bill)}</span></div>
+      <div class="cmp after"><span class="cmp-l">{T.withSolar}</span><span class="cmp-bar"><span data-out-bar style={`width:${((e.bill - e.monthlySaving) / e.bill) * 100}%`}></span></span><span class="cmp-v num" data-out="after">{inrRound(e.bill - e.monthlySaving)}</span></div>
+    </div>
+  </div>
+
+  <div class="e-card e-size" aria-live="polite">
+    <span class="e-label">{T.size}</span>
+    <p class="e-fig num"><span data-out="kw">{e.kw}</span> kW</p>
+  </div>
+
+  <div class="e-card e-save" aria-live="polite">
+    <span class="e-label">{T.save}</span>
+    <p class="e-fig num"><span data-out="save">{inrRound(e.monthlySaving)}</span><small>{T.perMonth}</small></p>
+  </div>
+
+  <div class="e-card e-pay">
+    <div class="pay-fig" aria-live="polite">
+      <span class="e-label">{T.pay}</span>
+      <p class="e-fig num" data-out="net">{inrRound(e.net)}</p>
+      <span class="pay-sub num" set:html={fmt(T.afterSubsidyHtml, { amount: `<span data-out="subsidy">${inr(e.subsidy)}</span>` })} />
+    </div>
+
+    <div class="pay-act">
+      <div class="step step-1" data-step="1">
+        <button type="button" class="btn btn-lg btn-block btn-light" data-next>
+          {T.cta} <Icon name="arrow" />
+        </button>
+        <a class="wa" data-wa-link href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener">
+          <Icon name="whatsapp" /> {T.wa}
+        </a>
+      </div>
+
+      <form class="step step-2 on-dark" data-step="2" hidden novalidate>
+        <div class="field">
+          <label for="est-name">{F.name}</label>
+          <input class="input" id="est-name" name="name" autocomplete="name" placeholder={F.namePh} />
+        </div>
+        <div class="field">
+          <label for="est-phone">{F.phone}</label>
+          <input class="input" id="est-phone" name="phone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder={F.phonePh} required aria-describedby="est-phone-err" />
+          <span class="field-error" id="est-phone-err" data-error="phone" hidden>{F.phoneErr}</span>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Website <input name="website" tabindex="-1" autocomplete="off" /></label></div>
+        <button type="submit" class="btn btn-lg btn-block btn-light">{T.send} <Icon name="arrow" /></button>
+        <p class="field-error" data-error="send" hidden set:html={fmt(F.sendErrWa, { phone: `<a href="tel:${c.phones[0].tel}">${c.phones[0].display}</a>` })} />
+      </form>
+
+      <div class="step done" data-step="done" hidden tabindex="-1">
+        <Icon name="checkCircle" size={30} class="done-icon" />
+        <p class="done-title" set:html={fmt(T.doneHtml, { name: '<span data-out="name"></span>' })} />
+        <p class="done-text">{fmt(T.doneText, { hours: c.hours.display })}</p>
+      </div>
+    </div>
+
+    <p class="note">{T.note}</p>
+  </div>
+</div>
+
+<style>
+  .estimator {
+    display: grid; gap: 1.25rem; text-align: left;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: 'bill size save' 'bill pay pay';
+  }
+  .e-card { border-radius: var(--radius-card); background: var(--surface); padding: clamp(1.4rem, 2.4vw, 2rem); }
+  .e-label { display: block; font-size: var(--text-sm); color: var(--slate-600); }
+  .e-fig { margin-top: 0.5rem; font: 700 var(--figure)/1.05 var(--font-display); color: var(--ink); letter-spacing: -0.03em; white-space: nowrap; }
+  .e-fig small { font: 400 var(--text-sm) var(--font-body); color: var(--slate-600); letter-spacing: 0; }
+
+  /* Bill card */
+  .e-bill { grid-area: bill; display: flex; flex-direction: column; }
+  .q { font: 600 var(--h3) var(--font-display); color: var(--ink); }
+  .bill {
+    display: block; margin-top: 0.6rem;
+    font: 700 clamp(2.5rem, 1.8rem + 2vw, 3.5rem)/1.05 var(--font-display);
+    color: var(--blue-800); letter-spacing: -0.03em;
+  }
+  input[type='range'] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 44px; margin: 1.25rem 0 0.25rem; background: transparent; cursor: pointer;
+    --p: 18%;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 8px;
+    background: linear-gradient(90deg, var(--blue-800) var(--p), var(--blue-200) var(--p));
+  }
+  input[type='range']::-moz-range-track { height: 8px; border-radius: 8px; background: var(--blue-200); }
+  input[type='range']::-moz-range-progress { height: 8px; border-radius: 8px; background: var(--blue-800); }
+  input[type='range']::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%;
+    background: #fff; border: 3px solid var(--blue-800);
+    box-shadow: 0 2px 4px rgb(11 27 58 / 0.15), 0 6px 14px -4px rgb(10 61 145 / 0.4);
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 24px; height: 24px; border-radius: 50%; background: #fff; border: 3px solid var(--blue-800);
+    box-shadow: 0 6px 14px -4px rgb(10 61 145 / 0.4);
+  }
+  input[type='range']:focus-visible { outline: none; }
+  input[type='range']:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 6px rgb(21 80 184 / 0.25); }
+  .scale { display: flex; justify-content: space-between; font-size: var(--text-sm); color: var(--slate-600); }
+  .period { display: flex; gap: 1.5rem; margin-top: 1rem; }
+  .period label { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 44px; cursor: pointer; font-size: 1rem; color: var(--slate-700); }
+  .period input { width: 20px; height: 20px; margin: 0; accent-color: var(--blue-800); cursor: pointer; }
+
+  /* Before and after */
+  .compare { display: grid; gap: 0.9rem; margin-top: auto; padding-top: 2rem; }
+  .cmp { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr) 5rem; align-items: center; gap: 0.75rem; }
+  .cmp-l { font-size: var(--text-sm); color: var(--slate-600); }
+  /* Tamil labels are wider than the Latin ones the column was sized for. */
+  :global(:root:lang(ta)) .cmp { grid-template-columns: 7.25rem minmax(0, 1fr) 5rem; }
+  .cmp-bar { height: 14px; border-radius: 7px; background: #fff; overflow: hidden; }
+  .cmp-bar span { display: block; height: 100%; border-radius: 7px; background: var(--blue-200); transition: width 0.45s var(--ease-out); }
+  .cmp.after .cmp-bar span { background: var(--green-500); min-width: 6px; }
+  .cmp-v { text-align: right; font: 600 1rem var(--font-display); color: var(--ink); }
+  .cmp.after .cmp-v { color: var(--blue-800); }
+
+  .e-size { grid-area: size; }
+  .e-save { grid-area: save; }
+
+  /* You pay: the one solid card, with the next step beside the price. */
+  .e-pay {
+    grid-area: pay; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 1.25rem 2rem; align-items: center;
+    color: #dbe7fb; background: linear-gradient(160deg, #1550b8 0%, #0a3d91 70%);
+  }
+  .e-pay .e-label, .pay-sub { color: #dbe7fb; }
+  .pay-sub { display: block; margin-top: 0.4rem; font-size: var(--text-sm); }
+  .e-pay .e-fig { color: #fff; }
+  .step { display: grid; gap: 0.6rem; }
+  .btn-light { --btn-bg: #fff; --btn-fg: var(--blue-800); box-shadow: 0 6px 16px -8px rgb(4 29 71 / 0.6); }
+  .btn-light:hover { --btn-bg: var(--blue-50); color: var(--blue-900); }
+  .wa {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px;
+    font-weight: 600; color: #fff; text-decoration: none;
+  }
+  .wa:hover { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+  .wa :global(svg) { flex: none; width: 20px; height: 20px; color: var(--green-500); }
+  .note { grid-column: 1 / -1; font-size: 0.8125rem; color: #c3d3ee; }
+  .done { outline: none; color: #fff; }
+  .done :global(.done-icon) { color: var(--green-500); }
+  .done-title { margin-top: 0.4rem; font: 600 1.0625rem var(--font-display); color: #fff; }
+  .done-text { margin-top: 0.2rem; font-size: var(--text-sm); color: #dbe7fb; }
+  [data-out] { transition: opacity 0.18s var(--ease-out); }
+  .updating [data-out]:not([data-out='bill']) { opacity: 0.55; }
+
+  @media (max-width: 1000px) {
+    .estimator { grid-template-columns: 1fr 1fr; grid-template-areas: 'bill bill' 'size save' 'pay pay'; }
+  }
+  @media (max-width: 640px) {
+    .estimator { gap: 0.75rem; }
+    .e-card { border-radius: 22px; }
+    .e-pay { grid-template-columns: 1fr; }
+    .cmp { grid-template-columns: 5.5rem minmax(0, 1fr) 4.25rem; gap: 0.5rem; }
+    :global(:root:lang(ta)) .cmp { grid-template-columns: 6.25rem minmax(0, 1fr) 4.25rem; }
+    .period { gap: 1rem; }
+    .period label { font-size: 0.9375rem; }
+    .e-fig { font-size: 1.75rem; }
+  }
+</style>
+
+<script>
+  import { homeEstimate, inr, inrRound } from '../lib/calc';
+  import { wireLeadForm, whatsappLink } from '../lib/leads';
+  import { fmt } from '../lib/fmt';
+
+  document.querySelectorAll<HTMLElement>('[data-estimator]').forEach((root) => {
+    const range = root.querySelector<HTMLInputElement>('[data-bill]')!;
+    const out = (k: string) => root.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+    const waLink = root.querySelector<HTMLAnchorElement>('[data-wa-link]')!;
+    const q = root.querySelector<HTMLElement>('[data-q]')!;
+    const scale = root.querySelectorAll<HTMLElement>('[data-scale]');
+    const wa = root.dataset.wa!;
+    const T = JSON.parse(root.dataset.t!) as Record<string, string>;
+    const [baseMin, baseMax] = [Number(range.min), Number(range.max)];
+    let period = 1;
+    let current = homeEstimate(Number(range.value));
+    let timer: number | undefined;
+
+    const render = () => {
+      const bill = Number(range.value);
+      const e = (current = homeEstimate(bill / period));
+      const pct = ((bill - Number(range.min)) / (Number(range.max) - Number(range.min))) * 100;
+      range.style.setProperty('--p', `${pct}%`);
+      const per = period === 2 ? T.two_months : T.a_month;
+      range.setAttribute('aria-valuetext', fmt(T.valuetext, { bill: inr(bill), per }));
+      out('bill').textContent = inr(bill) + (bill >= Number(range.max) ? '+' : '');
+      out('kw').textContent = String(e.kw);
+      out('subsidy').textContent = inr(e.subsidy);
+      out('net').textContent = inrRound(e.net);
+      out('save').textContent = inrRound(e.monthlySaving);
+      const monthly = bill / period, after = Math.max(0, monthly - e.monthlySaving);
+      out('now').textContent = inrRound(monthly);
+      out('after').textContent = inrRound(after);
+      root.querySelector<HTMLElement>('[data-out-bar]')!.style.width = `${(after / monthly) * 100}%`;
+      waLink.href = whatsappLink(
+        wa,
+        fmt(T.waMsg, { bill: inr(bill), per, kw: e.kw })
+      );
+      root.classList.add('updating');
+      clearTimeout(timer);
+      timer = window.setTimeout(() => root.classList.remove('updating'), 120);
+    };
+    range.addEventListener('input', render);
+
+    // Billing period: the slider scales with it; the estimate always uses the monthly figure.
+    root.querySelectorAll<HTMLInputElement>('[data-period]').forEach((r) =>
+      r.addEventListener('change', () => {
+        const monthly = Number(range.value) / period;
+        period = Number(r.value);
+        range.min = String(baseMin * period);
+        range.max = String(baseMax * period);
+        range.step = String(100 * period);
+        range.value = String(monthly * period);
+        q.textContent = period === 2 ? T.q2 : T.q;
+        scale[0].textContent = inr(baseMin * period);
+        scale[1].textContent = inr(baseMax * period) + '+';
+        render();
+      })
+    );
+    render();
+
+    const step1 = root.querySelector<HTMLElement>('[data-step="1"]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-step="2"]')!;
+    const done = root.querySelector<HTMLElement>('[data-step="done"]')!;
+    root.querySelector('[data-next]')!.addEventListener('click', () => {
+      step1.hidden = true;
+      form.hidden = false;
+      form.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
+    });
+    wireLeadForm(form, {
+      source: 'home-estimator',
+      extra: () => ({ bill: current.bill, kw: current.kw, net: Math.round(current.net), period }),
+      onSuccess: (name) => {
+        form.hidden = true;
+        out('name').textContent = name ? `, ${name.split(' ')[0]}` : '';
+        done.hidden = false;
+        done.focus();
+      },
+    });
+  });
+</script>

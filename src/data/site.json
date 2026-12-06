@@ -1,0 +1,430 @@
+{
+  "_note": "Single source of content. Every value marked in docs/04-client-inputs.md is a PLACEHOLDER and must be confirmed by the client before launch.",
+  "company": {
+    "name": "Renomax Energy",
+    "legalName": "Renomax Energy",
+    "tagline": "Powering a Sustainable Tomorrow",
+    "foundedYear": 2015,
+    "founderStory": "Started by a father and son with 35 years of combined experience in electrical utility work and solar design.",
+    "phones": [
+      {
+        "label": "Sales",
+        "display": "+91 73976 61275",
+        "tel": "+917397661275"
+      },
+      {
+        "label": "Service",
+        "display": "+91 94439 31537",
+        "tel": "+919443931537"
+      }
+    ],
+    "whatsapp": "917397661275",
+    "emails": [
+      "info@renomaxenergy.com",
+      "francis@renomaxenergy.com"
+    ],
+    "address": {
+      "street": "18, Vasanth Nagar, Opp. Housing Unit",
+      "locality": "Singanallur",
+      "city": "Coimbatore",
+      "state": "Tamil Nadu",
+      "postalCode": "641005",
+      "country": "IN",
+      "geo": {
+        "lat": 11.0005,
+        "lng": 77.0237
+      }
+    },
+    "hours": {
+      "days": "Monday to Saturday",
+      "open": "09:00",
+      "close": "18:00",
+      "display": "Mon–Sat, 9 am – 6 pm"
+    },
+    "callbackPromise": "within 2 working hours",
+    "serviceArea": [
+      "Coimbatore",
+      "Tiruppur",
+      "Pollachi",
+      "Erode",
+      "Mettupalayam",
+      "Palladam"
+    ],
+    "social": {
+      "facebook": "",
+      "instagram": "",
+      "linkedin": "",
+      "youtube": ""
+    }
+  },
+  "stats": [
+    {
+      "value": "10+",
+      "label": "years in solar"
+    },
+    {
+      "value": "4.5 MW",
+      "label": "installed"
+    },
+    {
+      "value": "500+",
+      "label": "homes powered"
+    },
+    {
+      "value": "80+",
+      "label": "businesses and factories"
+    },
+    {
+      "value": "₹2.4 Cr",
+      "label": "subsidy filed for customers"
+    }
+  ],
+  "calculator": {
+    "unitsPerKwPerDay": 4,
+    "tariffPerUnit": {
+      "home": 6.5,
+      "commercial": 9,
+      "industrial": 8
+    },
+    "pricePerKw": {
+      "homeSmall": {
+        "maxKw": 3,
+        "price": 62000
+      },
+      "homeLarge": {
+        "maxKw": 10,
+        "price": 57000
+      },
+      "business": {
+        "maxKw": 99,
+        "price": 42000
+      },
+      "businessLarge": {
+        "price": 38000
+      }
+    },
+    "hybridExtraPerKw": 25000,
+    "subsidy": {
+      "firstTwoKwPerKw": 30000,
+      "thirdKw": 18000,
+      "max": 78000
+    },
+    "loan": {
+      "ratePercent": 7,
+      "years": 7,
+      "downPaymentPercent": 10
+    },
+    "business": {
+      "acceleratedDepreciationPercent": 40,
+      "assumedTaxRatePercent": 25
+    },
+    "homeKwRange": [
+      1,
+      10
+    ],
+    "businessKwRange": [
+      10,
+      500
+    ],
+    "billSlider": {
+      "home": [
+        500,
+        15000,
+        3000
+      ],
+      "business": [
+        20000,
+        2000000,
+        150000
+      ]
+    },
+    "savingRangePercent": 10,
+    "lifetimeYears": 25,
+    "disclaimer": "Estimate only. We confirm exact figures after a free site visit."
+  },
+  "priceTable": [
+    {
+      "kw": 2,
+      "price": 124000,
+      "subsidy": 60000,
+      "monthlySaving": 1500,
+      "paybackYears": 3.5
+    },
+    {
+      "kw": 3,
+      "price": 186000,
+      "subsidy": 78000,
+      "monthlySaving": 2300,
+      "paybackYears": 3.9
+    },
+    {
+      "kw": 5,
+      "price": 285000,
+      "subsidy": 78000,
+      "monthlySaving": 3800,
+      "paybackYears": 4.5
+    },
+    {
+      "kw": 10,
+      "price": 570000,
+      "subsidy": 78000,
+      "monthlySaving": 7600,
+      "paybackYears": 5.4
+    }
+  ],
+  "segments": [
+    {
+      "id": "homes",
+      "title": "Homes",
+      "benefit": "Sized to your family’s bill, with or without battery backup.",
+      "href": "/solar-for-homes/"
+    },
+    {
+      "id": "commercial",
+      "title": "Shops, offices & hospitals",
+      "benefit": "Lower monthly running costs from a roof you already own.",
+      "href": "/solar-for-business/"
+    },
+    {
+      "id": "industrial",
+      "title": "Factories & mills",
+      "benefit": "Lower power costs, with payback typically in 3–7 years.",
+      "href": "/solar-for-business/"
+    }
+  ],
+  "process": [
+    {
+      "step": 1,
+      "title": "Free energy check",
+      "text": "We inspect your roof and log your real power use."
+    },
+    {
+      "step": 2,
+      "title": "A design you can see",
+      "text": "A roof layout with the panels placed, the system size and an exact price."
+    },
+    {
+      "step": 3,
+      "title": "Install and approvals",
+      "text": "Our own team installs it and handles the EB net‑meter approval."
+    },
+    {
+      "step": 4,
+      "title": "Monitor and maintain",
+      "text": "Track output on your phone. We respond the same day, or within 36 hours."
+    }
+  ],
+  "systems": [
+    {
+      "id": "on-grid",
+      "title": "On-grid",
+      "for": "Lowest cost. Best if power cuts are rare.",
+      "powerCuts": "Switches off during a power cut (grid safety rule).",
+      "battery": false,
+      "subsidy": true
+    },
+    {
+      "id": "hybrid",
+      "title": "Hybrid",
+      "for": "Savings plus backup. Our speciality.",
+      "powerCuts": "Keeps fans, lights, fridge and pump running.",
+      "battery": true,
+      "subsidy": true
+    },
+    {
+      "id": "off-grid",
+      "title": "Off-grid",
+      "for": "Farms and sites without a reliable EB connection.",
+      "powerCuts": "Not connected to the grid at all.",
+      "battery": true,
+      "subsidy": false
+    }
+  ],
+  "warranty": [
+    {
+      "item": "Solar panels",
+      "term": "25 years performance"
+    },
+    {
+      "item": "Inverter",
+      "term": "5–10 years (brand dependent)"
+    },
+    {
+      "item": "Lithium battery",
+      "term": "5 years"
+    },
+    {
+      "item": "Mounting structure",
+      "term": "10 years"
+    },
+    {
+      "item": "Workmanship",
+      "term": "5 years"
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1",
+      "title": "Independent house",
+      "area": "Saravanampatti",
+      "type": "home",
+      "kw": 5,
+      "system": "On-grid",
+      "year": 2025,
+      "result": "Bill down from ₹5,200 to ₹600 a month",
+      "image": ""
+    },
+    {
+      "id": "p2",
+      "title": "Family home with backup",
+      "area": "Singanallur",
+      "type": "home",
+      "kw": 3,
+      "system": "Hybrid",
+      "year": 2025,
+      "result": "No more inverter battery trips during power cuts",
+      "image": ""
+    },
+    {
+      "id": "p3",
+      "title": "Villa",
+      "area": "RS Puram",
+      "type": "home",
+      "kw": 10,
+      "system": "Hybrid",
+      "year": 2024,
+      "result": "Saving about ₹7,500 a month",
+      "image": ""
+    },
+    {
+      "id": "p4",
+      "title": "Textile spinning mill",
+      "area": "SIDCO Kurichi",
+      "type": "industrial",
+      "kw": 150,
+      "system": "On-grid",
+      "year": 2024,
+      "result": "Payback in 3.6 years",
+      "image": ""
+    },
+    {
+      "id": "p5",
+      "title": "Knitwear unit",
+      "area": "Tiruppur",
+      "type": "industrial",
+      "kw": 250,
+      "system": "On-grid",
+      "year": 2025,
+      "result": "About 3.6 lakh units a year",
+      "image": ""
+    },
+    {
+      "id": "p6",
+      "title": "Multi-specialty clinic",
+      "area": "Peelamedu",
+      "type": "commercial",
+      "kw": 40,
+      "system": "Hybrid",
+      "year": 2024,
+      "result": "Critical loads stay on through power cuts",
+      "image": ""
+    },
+    {
+      "id": "p7",
+      "title": "Matriculation school",
+      "area": "Vadavalli",
+      "type": "commercial",
+      "kw": 30,
+      "system": "On-grid",
+      "year": 2023,
+      "result": "Saving about ₹28,000 a month",
+      "image": ""
+    },
+    {
+      "id": "p8",
+      "title": "Coconut processing unit",
+      "area": "Pollachi",
+      "type": "industrial",
+      "kw": 100,
+      "system": "On-grid",
+      "year": 2025,
+      "result": "Payback in 3.8 years",
+      "image": ""
+    }
+  ],
+  "partners": [
+    "Canadian Solar",
+    "RenewSys",
+    "SolarEdge",
+    "Fronius",
+    "Enphase",
+    "Statcon Energia"
+  ],
+  "faq": [
+    {
+      "group": "Cost & subsidy",
+      "q": "How much does a 3 kW system cost in Coimbatore?",
+      "a": "About ₹1.86 lakh before subsidy. After the ₹78,000 PM Surya Ghar subsidy you pay about ₹1.08 lakh. We confirm the exact price after a free site visit."
+    },
+    {
+      "group": "Cost & subsidy",
+      "q": "How much subsidy can I get?",
+      "a": "Homes get ₹30,000 per kW for the first 2 kW and ₹18,000 for the 3rd kW, up to ₹78,000. It is paid into your bank account after installation and inspection."
+    },
+    {
+      "group": "Cost & subsidy",
+      "q": "Do I have to apply for the subsidy myself?",
+      "a": "No. We register you on the national portal, upload the documents and follow up until it is credited."
+    },
+    {
+      "group": "Cost & subsidy",
+      "q": "Can I pay in EMIs?",
+      "a": "Yes. Banks offer solar loans at around 7% interest. A 3 kW system works out to about ₹1,500 a month after subsidy."
+    },
+    {
+      "group": "Cost & subsidy",
+      "q": "How long until it pays for itself?",
+      "a": "Usually 3 to 5 years for homes and 3 to 4 years for factories. After that the power is almost free for 20+ years."
+    },
+    {
+      "group": "Choosing a system",
+      "q": "What size do I need?",
+      "a": "As a rule of thumb, 1 kW for every ₹800–1,000 of your monthly EB bill. We measure your real usage before recommending a size."
+    },
+    {
+      "group": "Choosing a system",
+      "q": "Will it work during the monsoon?",
+      "a": "Yes, at a lower output on cloudy days. Coimbatore gets enough sun across the year for strong annual savings."
+    },
+    {
+      "group": "Power cuts & batteries",
+      "q": "Will I have power during a power cut?",
+      "a": "Only with a hybrid system. A normal on-grid system switches off during a cut for safety. A hybrid system with a battery keeps your essentials running."
+    },
+    {
+      "group": "Installation",
+      "q": "How long does installation take?",
+      "a": "2–3 days for most homes. Approvals and net-meter installation by the EB usually take 2–4 weeks."
+    },
+    {
+      "group": "Installation",
+      "q": "Will it damage my roof?",
+      "a": "No. We use a raised steel structure with sealed fixings and check for leaks before we leave."
+    },
+    {
+      "group": "Maintenance & warranty",
+      "q": "How often do the panels need cleaning?",
+      "a": "Every 2–3 weeks with plain water. We offer yearly maintenance plans if you'd rather not do it yourself."
+    },
+    {
+      "group": "Business & industry",
+      "q": "What tax benefit do businesses get?",
+      "a": "Solar plants qualify for accelerated depreciation, which reduces tax in the first year. Your CA can confirm the exact benefit for your company."
+    }
+  ],
+  "seo": {
+    "siteUrl": "https://renomaxenergy.com",
+    "defaultTitle": "Solar Panel Installation in Coimbatore | Renomax Energy",
+    "defaultDescription": "Rooftop solar for homes, businesses and factories in Coimbatore. Honest prices, PM Surya Ghar subsidy handled for you, installed in 2–3 days. Free site visit."
+  }
+}
